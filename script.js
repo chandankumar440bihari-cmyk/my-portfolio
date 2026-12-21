@@ -157,52 +157,63 @@ document.addEventListener("click", (e) => {
     });
 });
 
+/* PREMIUM REPEATABLE SCROLL REVEAL */
 
-/* PREMIUM SCROLL REVEAL */
+(() => {
 
-const revealElements = document.querySelectorAll(
-    '.section-heading, .about-card, .skill-card, .project-card, .service-card, .contact-card'
-);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+    }
 
-// Add reveal class
-revealElements.forEach((element, index) => {
-    element.classList.add('reveal');
+    const selector = `
+        .section-heading,
+        .about-card,
+        .skill-card,
+        .project-card,
+        .service-card,
+        .contact-card,
+        .pricing-card,
+        .faq-item,
+        .review-card,
+        .review-form-card
+    `;
 
-    // Cards appear one after another
-    if (
-        element.classList.contains('skill-card') ||
-        element.classList.contains('project-card') ||
-        element.classList.contains('service-card')
-    ) {
-        const cardIndex = Array.from(element.parentElement.children)
-            .indexOf(element);
+    const elements = document.querySelectorAll(selector);
+
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+
+                entry.target.classList.add("is-visible");
+
+            } else {
+
+                entry.target.classList.remove("is-visible");
+
+            }
+
+        });
+
+    }, {
+        threshold: 0.1
+    });
+
+    elements.forEach((element, index) => {
+
+        element.classList.add("reveal");
 
         element.style.setProperty(
-            '--reveal-delay',
-            `${cardIndex * 150}ms`
+            "--reveal-delay",
+            `${(index % 4) * 100}ms`
         );
-    }
-});
 
-// Observe elements while scrolling
-const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    },
-    {
-        threshold: 0.12
-    }
-);
+        observer.observe(element);
 
-revealElements.forEach(element => {
-    revealObserver.observe(element);
-});
+    });
 
+})();
 
 /* PREMIUM DYNAMIC 3D TILT */
 
@@ -674,3 +685,23 @@ if (languageToggle) {
 
     applyLanguage("en");
 }
+// ==============================
+// REPEATABLE HERO TEXT ANIMATION
+// ==============================
+
+const heroSection = document.getElementById("home");
+const heroContent = document.querySelector(".hero-content");
+
+const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            heroContent.classList.add("hero-animate");
+        } else {
+            heroContent.classList.remove("hero-animate");
+        }
+    });
+}, {
+    threshold: 0.2
+});
+
+heroObserver.observe(heroSection);
